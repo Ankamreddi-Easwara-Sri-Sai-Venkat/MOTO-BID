@@ -79,6 +79,22 @@
       box-shadow: 0 0 20px rgba(0, 245, 212, 0.15);
     }
 
+    @keyframes lotGlow {
+      0%, 100% { box-shadow: 0 0 24px rgba(255, 85, 0, 0.16), inset 0 0 24px rgba(255, 85, 0, 0.035); }
+      50% { box-shadow: 0 0 34px rgba(255, 85, 0, 0.3), inset 0 0 30px rgba(255, 85, 0, 0.07); }
+    }
+
+    .current-lot-glow {
+      animation: lotGlow 2.4s ease-in-out infinite;
+      box-shadow: 0 0 24px rgba(255, 85, 0, 0.16), inset 0 0 24px rgba(255, 85, 0, 0.035);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .current-lot-glow {
+        animation: none;
+      }
+    }
+
     @keyframes pulseGlow {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.03); opacity: 0.9; }
@@ -163,6 +179,55 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
           </svg>
         </button>
+      </div>
+    </div>
+    <div id="header-auction-controls" class="hidden max-w-[1600px] mx-auto mt-3 border-t border-white/10 pt-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-carbon-950/40 px-3 py-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-3 py-1.5 rounded-xl bg-racing-orange/20 border border-racing-orange/40 text-racing-orange font-display font-bold text-sm uppercase">
+            Continuous Lot #<span id="auction-part-index">1</span> / <span id="auction-part-total">26</span>
+          </span>
+          <span id="auction-status-pill" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Bidding Active</span>
+          </span>
+        </div>
+
+        <div id="host-auction-controls" class="hidden flex-wrap items-center gap-2">
+          <button id="pause-bid-btn" class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-display font-bold uppercase tracking-wider transition flex items-center gap-1.5">
+            <span>⏸ Stop / Pause Bid</span>
+          </button>
+          <button id="resume-bid-btn" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-display font-bold uppercase tracking-wider transition flex items-center gap-1.5">
+            <span>▶ Continue Bid</span>
+          </button>
+          <button id="end-race-now-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-racing-orange to-red-600 hover:from-orange-500 hover:to-red-500 text-white text-xs font-display font-bold uppercase tracking-wider shadow-lg shadow-red-600/25 transition flex items-center gap-1.5">
+            <span>🏁 End Bid & Test Bikes Race</span>
+          </button>
+        </div>
+
+        <div class="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-carbon-950/80 p-1 border border-white/10">
+          <button id="tab-btn-preview" type="button" class="shrink-0 px-3 py-2 rounded-lg bg-racing-cyan/20 border border-racing-cyan/40 text-racing-cyan font-display font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition">
+            ⚡ Speed Review
+          </button>
+          <button id="tab-btn-analysis" type="button" class="shrink-0 px-3 py-2 rounded-lg text-slate-400 hover:text-white font-display font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition">
+            📊 Part Analysis
+          </button>
+          <button id="tab-btn-engines" type="button" class="shrink-0 px-3 py-2 rounded-lg text-slate-400 hover:text-white font-display font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition">
+            🔧 Engine Picker
+          </button>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Your Cash</div>
+            <div id="my-cash-display" class="font-display font-bold text-lg text-emerald-400">$1,500</div>
+          </div>
+          <div class="h-8 w-px bg-white/10"></div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Your Speed</div>
+            <div id="my-speed-display" class="font-display font-bold text-lg text-racing-cyan">100 km/h</div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -309,84 +374,42 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: LIVE AUCTION ARENA (3-COLUMN COMMAND CENTER) ==================== -->
+    <!-- ==================== VIEW 3: LIVE AUCTION ARENA ==================== -->
     <section id="view-auction" class="hidden space-y-4">
-      <!-- Top Auction Command Bar -->
-      <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 border border-white/10">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="px-3 py-1.5 rounded-xl bg-racing-orange/20 border border-racing-orange/40 text-racing-orange font-display font-bold text-sm uppercase">
-            Continuous Lot #<span id="auction-part-index">1</span> / <span id="auction-part-total">26</span>
-          </span>
-          <span id="auction-status-pill" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Bidding Active</span>
-          </span>
-        </div>
-
-        <!-- Host Auction Flow Controls: Stop/Pause Bid, Continue Bid, End Bid & Test Bikes Race -->
-        <div id="host-auction-controls" class="hidden flex-wrap items-center gap-2">
-          <button id="pause-bid-btn" class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-display font-bold uppercase tracking-wider transition flex items-center gap-1.5">
-            <span>⏸ Stop / Pause Bid</span>
-          </button>
-          <button id="resume-bid-btn" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-display font-bold uppercase tracking-wider transition flex items-center gap-1.5">
-            <span>▶ Continue Bid</span>
-          </button>
-          <button id="end-race-now-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-racing-orange to-red-600 hover:from-orange-500 hover:to-red-500 text-white text-xs font-display font-bold uppercase tracking-wider shadow-lg shadow-red-600/25 transition flex items-center gap-1.5">
-            <span>🏁 End Bid & Test Bikes Race</span>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-4">
-          <div class="text-right">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400">Your Cash</div>
-            <div id="my-cash-display" class="font-display font-bold text-lg text-emerald-400">$1,500</div>
+      <div id="auction-navbar" class="glass-panel rounded-2xl border border-white/10 p-2">
+      <div id="auction-dashboard" class="rounded-xl border border-white/10 bg-carbon-950/40">
+        <div class="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-racing-orange">Active Lot</div>
+            <div id="nav-current-part" class="truncate font-display font-bold text-white">Waiting for the next part</div>
+            <div class="text-xs text-slate-400">Current bid <span id="nav-current-bid" class="font-bold text-racing-amber">$0</span></div>
           </div>
-          <div class="h-8 w-px bg-white/10"></div>
-          <div class="text-right">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400">Your Speed</div>
-            <div id="my-speed-display" class="font-display font-bold text-lg text-racing-cyan">100 km/h</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3-COLUMN COMMAND GRID -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-
-        <!-- ==================== LEFT PANEL (3 cols): ALL RACERS, SPEEDS & BOUGHT PARTS ==================== -->
-        <div class="xl:col-span-3 space-y-4">
-          <div class="glass-panel rounded-3xl p-4 border border-white/10">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-racing-cyan"></span>
-                <span>All Racers & Bought Parts</span>
-              </h3>
-              <span class="text-[10px] text-slate-400 uppercase font-semibold">Live Roster</span>
-            </div>
-            <div id="rivals-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
-              <!-- Every racer card with speed + all their bought parts shown directly under their name -->
-            </div>
-          </div>
-
-          <!-- Compact Auction Ticker -->
-          <div class="glass-panel rounded-3xl p-4 border border-white/10">
-            <h3 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-2">Live Bid Log</h3>
-            <div id="bid-feed-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs">
-              <div class="text-slate-500 italic">Waiting for opening bids...</div>
+          <div class="flex items-center justify-between gap-3 sm:border-l sm:border-white/10 sm:pl-4">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold uppercase tracking-widest text-racing-cyan">Your Garage</div>
+              <div class="font-display font-bold text-white">
+                <span id="nav-garage-speed">100 km/h</span>
+                <span class="ml-2 text-xs font-sans font-normal text-slate-400">• <span id="nav-garage-slots">0 / 13 slots</span></span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- ==================== CENTER STAGE (4 cols): CONTINUOUS AUCTION + ANALYSIS + SPEED PREVIEW ==================== -->
-        <div class="xl:col-span-4 glass-panel rounded-3xl p-5 neon-border-orange relative overflow-hidden">
+        <div class="grid grid-cols-1 gap-4 p-3 xl:grid-cols-12 items-start">
+        <!-- ==================== MAIN STAGE (5 cols): ACTIVE LOT ==================== -->
+        <div class="xl:col-span-5 glass-panel rounded-3xl p-4 sm:p-5 neon-border-orange relative overflow-hidden">
           <!-- Paused Overlay Banner -->
           <div id="paused-banner" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold uppercase tracking-wider flex items-center justify-between">
             <span>⏸ Auction Paused by Host</span>
             <span class="text-[10px] font-normal">Bidding frozen</span>
           </div>
 
-          <!-- Header: Tier Badge + 10-Point Rating + Timer -->
+          <!-- Header: Lot identity + tier + rating + timer -->
           <div class="flex items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-racing-orange/15 text-racing-orange border border-racing-orange/40">
+                Now on the block
+              </span>
               <span id="part-rarity-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
                 Legendary
               </span>
@@ -403,39 +426,27 @@
           </div>
 
           <!-- Part Card Display -->
-          <div id="current-part-card" class="bg-carbon-950/90 border border-white/10 rounded-2xl p-4 text-center relative">
-            <div class="flex items-center justify-center gap-4">
-              <div id="current-part-icon" class="w-16 h-16 shrink-0 rounded-2xl bg-gradient-to-br from-carbon-800 to-carbon-900 border border-white/10 flex items-center justify-center shadow-inner">
+          <div id="current-part-card" class="current-lot-glow bg-carbon-950/95 border border-racing-orange/50 rounded-2xl p-4 sm:p-5 text-center relative">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <div id="current-part-icon" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-3xl bg-gradient-to-br from-carbon-800 to-carbon-900 border border-racing-orange/30 flex items-center justify-center shadow-inner">
                 <!-- Part SVG -->
               </div>
-              <div class="text-left min-w-0">
+              <div class="text-center sm:text-left min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span id="current-part-category" class="text-[11px] font-bold uppercase tracking-widest text-racing-orange">Engine Block</span>
-                  <span id="current-part-version" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300">v4.0</span>
+                  <span id="current-part-category" class="text-sm font-bold uppercase tracking-[0.16em] text-racing-orange">Engine Block</span>
+                  <span id="current-part-version" class="px-2 py-1 rounded bg-white/10 text-xs font-mono text-slate-300">v4.0</span>
                 </div>
-                <h2 id="current-part-name" class="font-display text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5 truncate">Titanium V4 GP Engine</h2>
-                <div class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-display font-bold text-sm">
+                <h2 id="current-part-name" class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight mt-1 break-words">Titanium V4 GP Engine</h2>
+                <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-display font-bold text-base">
                   <span id="current-part-boost">+38 km/h</span>
-                  <span class="text-[11px] font-sans font-normal text-emerald-300">Base Output</span>
+                  <span class="text-xs font-sans font-normal text-emerald-300">Speed Boost</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Interactive Tabs: Speed Preview Tab vs. 10-Point Comparative Analysis Tab -->
-          <div class="mt-3 bg-carbon-900/90 border border-white/10 rounded-2xl p-3.5">
-            <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl mb-3">
-              <button id="tab-btn-preview" class="flex-1 py-1.5 px-1.5 rounded-lg bg-racing-cyan/20 border border-racing-cyan/40 text-racing-cyan font-display font-bold text-[11px] uppercase tracking-wider transition">
-                ⚡ Speed Preview
-              </button>
-              <button id="tab-btn-analysis" class="flex-1 py-1.5 px-1.5 rounded-lg text-slate-400 hover:text-white font-display font-bold text-[11px] uppercase tracking-wider transition">
-                📊 10-Pt Analysis
-              </button>
-              <button id="tab-btn-engines" class="flex-1 py-1.5 px-1.5 rounded-lg text-slate-400 hover:text-white font-display font-bold text-[11px] uppercase tracking-wider transition">
-                🔧 Engine Picker
-              </button>
-            </div>
-
+          <!-- Speed preview, part analysis, and engine picker switch from the top command bar. -->
+          <div class="mt-2 bg-carbon-900/90 border border-white/10 rounded-2xl p-3">
             <!-- Tab 1: Live Speed Preview if Applied to Your Bike -->
             <div id="tab-content-preview" class="space-y-2">
               <div class="flex items-center justify-between text-xs text-slate-400">
@@ -497,48 +508,40 @@
             </div>
           </div>
 
-          <!-- Current Bid & Quick Bid Controls -->
-          <div class="mt-3 bg-carbon-950/90 border border-white/10 rounded-2xl p-4 relative">
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Current Highest Bid</div>
-                <div id="current-bid-amount" class="font-display text-3xl font-bold text-racing-amber">$0</div>
-                <div id="highest-bidder-name" class="text-xs text-slate-400 mt-0.5">No bids yet — open bidding!</div>
-              </div>
-              <div class="text-right">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Min Next Bid</div>
-                <div id="min-next-bid-label" class="font-display font-bold text-lg text-white">$20</div>
-              </div>
-            </div>
+        </div>
 
-            <!-- Quick Increment Buttons -->
-            <div class="grid grid-cols-4 gap-2 mb-2.5">
-              <button data-inc="10" class="quick-bid-btn py-2.5 rounded-xl bg-carbon-800 hover:bg-racing-orange hover:text-white border border-white/10 font-display font-bold text-xs text-slate-200 transition active:scale-95">+$10</button>
-              <button data-inc="25" class="quick-bid-btn py-2.5 rounded-xl bg-carbon-800 hover:bg-racing-orange hover:text-white border border-white/10 font-display font-bold text-xs text-slate-200 transition active:scale-95">+$25</button>
-              <button data-inc="50" class="quick-bid-btn py-2.5 rounded-xl bg-carbon-800 hover:bg-racing-orange hover:text-white border border-white/10 font-display font-bold text-xs text-slate-200 transition active:scale-95">+$50</button>
-              <button data-inc="100" class="quick-bid-btn py-2.5 rounded-xl bg-carbon-800 hover:bg-racing-orange hover:text-white border border-white/10 font-display font-bold text-xs text-slate-200 transition active:scale-95">+$100</button>
-            </div>
+        <!-- ==================== BID PANEL (3 cols): BID WITHOUT SCROLLING ==================== -->
+        <div class="xl:col-span-3 glass-panel rounded-3xl p-4 border border-white/10 relative">
+          <div id="current-bid-amount" class="font-display text-3xl font-bold text-racing-amber">$0</div>
+          <div id="highest-bidder-name" class="text-xs text-slate-400 mt-0.5">No bids yet — open bidding!</div>
+          <div class="mt-3 flex items-center justify-between rounded-xl bg-carbon-950/90 px-3 py-2">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">Min Next Bid</span>
+            <span id="min-next-bid-label" class="font-display font-bold text-lg text-white">$20</span>
+          </div>
 
-            <!-- Custom Bid Input -->
-            <div class="flex gap-2">
-              <input id="custom-bid-input" type="number" min="10" step="5" placeholder="Custom $ bid" class="w-full px-3 py-2.5 rounded-xl bg-carbon-900 border border-white/15 text-sm font-display font-bold text-white placeholder-slate-500 focus:outline-none focus:border-racing-orange" />
-              <button id="place-custom-bid-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-racing-orange to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-orange-600/20 transition active:scale-95 shrink-0">
-                Place Bid
-              </button>
-            </div>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <button data-inc="10" class="quick-bid-btn py-2 rounded-xl bg-carbon-800 hover:bg-racing-orange hover:text-white border border-white/10 font-display font-bold text-xs text-slate-200 transition active:scale-95">+$10</button>
+            <button data-inc="25" class="quick-bid-btn py-2 rounded-xl bg-carbon-800 hover:bg-racing-orange hover:text-white border border-white/10 font-display font-bold text-xs text-slate-200 transition active:scale-95">+$25</button>
+            <button data-inc="50" class="quick-bid-btn py-2 rounded-xl bg-carbon-800 hover:bg-racing-orange hover:text-white border border-white/10 font-display font-bold text-xs text-slate-200 transition active:scale-95">+$50</button>
+            <button data-inc="100" class="quick-bid-btn py-2 rounded-xl bg-carbon-800 hover:bg-racing-orange hover:text-white border border-white/10 font-display font-bold text-xs text-slate-200 transition active:scale-95">+$100</button>
+          </div>
 
-            <!-- Sold Banner Overlay -->
-            <div id="sold-overlay" class="hidden absolute inset-0 rounded-2xl bg-carbon-950/95 backdrop-blur-md border border-emerald-500/50 flex flex-col items-center justify-center p-4 text-center z-10">
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-widest mb-1">Hammer Down</span>
-              <h3 id="sold-winner-title" class="font-display text-xl font-bold text-white uppercase">SOLD!</h3>
-              <p id="sold-winner-sub" class="text-xs text-slate-300 mt-1">Part attached to bike</p>
-            </div>
+          <div class="mt-3 space-y-2">
+            <input id="custom-bid-input" type="number" min="10" step="5" placeholder="Custom $ bid" class="w-full px-3 py-2 rounded-xl bg-carbon-900 border border-white/15 text-sm font-display font-bold text-white placeholder-slate-500 focus:outline-none focus:border-racing-orange" />
+            <button id="place-custom-bid-btn" class="w-full px-4 py-2 rounded-xl bg-gradient-to-r from-racing-orange to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-orange-600/20 transition active:scale-95">
+              Place Bid
+            </button>
+          </div>
+
+          <div id="sold-overlay" class="hidden absolute inset-0 rounded-3xl bg-carbon-950/95 backdrop-blur-md border border-emerald-500/50 flex flex-col items-center justify-center p-4 text-center z-10">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-widest mb-1">Hammer Down</span>
+            <h3 id="sold-winner-title" class="font-display text-xl font-bold text-white uppercase">SOLD!</h3>
+            <p id="sold-winner-sub" class="text-xs text-slate-300 mt-1">Part attached to bike</p>
           </div>
         </div>
 
-        <!-- ==================== RIGHT PANEL (5 cols): SIDE-BY-SIDE YOUR GARAGE & LEGENDARY TIER ==================== -->
-        <div class="xl:col-span-5 grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-          <!-- SUB-PANEL A: YOUR GARAGE & 13 REQUIRED SLOTS -->
+        <!-- ==================== RIGHT PANEL (4 cols): YOUR GARAGE ==================== -->
+        <div class="xl:col-span-4">
           <div class="glass-panel rounded-3xl p-4 border border-white/10 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-1.5">
@@ -549,12 +552,9 @@
                 <h3 id="my-garage-name" class="font-display text-lg font-bold text-white truncate">Racer</h3>
                 <div id="my-bike-svg-speed" class="font-display text-lg font-bold text-racing-cyan">100 <small class="text-[10px] font-normal">km/h</small></div>
               </div>
-
-              <!-- Dynamic SVG Bike Preview -->
               <div id="my-bike-svg-wrapper" class="h-32 bg-carbon-950/90 border border-white/10 rounded-2xl p-2 flex items-center justify-center mb-3">
                 <!-- Dynamic Bike SVG Injected Here -->
               </div>
-
               <div class="flex items-center justify-between mb-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">13 Required Systems</span>
                 <span id="my-parts-count-badge" class="text-[11px] font-display font-bold text-emerald-400">0 / 13 Slots</span>
@@ -564,31 +564,35 @@
               </div>
             </div>
           </div>
+        </div>
+        </div>
+      </div>
+      </div>
 
-          <!-- SUB-PANEL B: LEGENDARY TIER BENCHMARK & TOP VERSIONS SHOWCASE -->
-          <div class="glass-panel rounded-3xl p-4 border border-amber-500/30 bg-gradient-to-b from-amber-950/15 to-carbon-900/90 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1">
-                  <span>👑 Legendary Tier</span>
-                </span>
-                <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">9.0+ Rated</span>
-              </div>
-              <h3 class="font-display text-lg font-bold text-white">Pro & Legendary Parts</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5 mb-3">
-                Compare top-rated versions across all 13 bike parts so you know when to save cash vs. bid big!
-              </p>
-
-              <!-- Legendary & Top Version List -->
-              <div id="legendary-tier-list" class="space-y-2 max-h-[475px] overflow-y-auto pr-1">
-                <!-- Legendary Tier Parts Injected Here -->
-              </div>
+      <!-- Racer roster and bid log remain visible below the expandable dashboard. -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- All racers and their bought parts -->
+          <div class="glass-panel rounded-3xl p-4 border border-white/10">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-widest text-white flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-racing-cyan"></span>
+                <span>All Racers & Bought Parts</span>
+              </h3>
+              <span class="text-[10px] text-slate-400 uppercase font-semibold">Live Roster</span>
+            </div>
+            <div id="rivals-list" class="space-y-3 max-h-[320px] overflow-y-auto pr-1">
+              <!-- Every racer card with speed + all their bought parts shown directly under their name -->
             </div>
           </div>
 
+          <!-- Compact auction ticker -->
+          <div class="glass-panel rounded-3xl p-4 border border-white/10">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-2">Live Bid Log</h3>
+            <div id="bid-feed-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs">
+              <div class="text-slate-500 italic">Waiting for opening bids...</div>
+            </div>
+          </div>
         </div>
-
-      </div>
     </section>
 
     <!-- ==================== VIEW 4: FINAL DRAG RACE & WINNER PODIUM ==================== -->
@@ -1224,6 +1228,7 @@
         if (v === viewName) el.classList.remove('hidden');
         else el.classList.add('hidden');
       });
+      document.getElementById('header-auction-controls').classList.toggle('hidden', viewName !== 'auction');
     }
 
     function handleRoomUpdate(room) {
@@ -1369,30 +1374,11 @@
         }).join('');
       }
 
-      // Render Right Panel Sub-Panel B (Legendary Tier Benchmark Showcase)
-      const legendaryParts = PARTS_CATALOG.filter(p => p.rating >= 9.0).sort((a, b) => b.rating - a.rating);
-      document.getElementById('legendary-tier-list').innerHTML = legendaryParts.map(lp => {
-        const owned = me && (me.parts || []).some(mp => mp.id === lp.id);
-        return `
-          <div class="p-2.5 rounded-2xl bg-carbon-950/85 border ${owned ? 'border-emerald-500/50' : 'border-amber-500/20'} flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-display font-bold text-[10px]">★ ${lp.rating.toFixed(1)}</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${lp.category}</span>
-                ${owned ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold uppercase">Owned</span>' : ''}
-              </div>
-              <div class="font-bold text-xs text-white truncate mt-0.5">${lp.name}</div>
-              <div class="text-[10px] text-slate-400">${lp.version}</div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="font-display font-bold text-sm text-emerald-400">+${lp.boost}</div>
-              <div class="text-[9px] text-slate-500 uppercase">km/h</div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      document.getElementById('nav-garage-speed').textContent = `${myBuild.totalSpeed} km/h`;
+      document.getElementById('nav-garage-slots').textContent = `${myBuild.filledCount} / 13 slots`;
 
       // Center Stage: Current Part Info + 10-Point Rating
+      document.getElementById('nav-current-part').textContent = `${part.category}: ${part.name}`;
       document.getElementById('part-rarity-badge').textContent = `${part.rarity} Tier`;
       document.getElementById('part-rating-badge').textContent = `★ ${part.rating.toFixed(1)} / 10`;
       document.getElementById('current-part-icon').innerHTML = getPartIconSVG(part.category);
@@ -1452,6 +1438,7 @@
       // Bid Info
       const minNext = room.currentBid === 0 ? 20 : room.currentBid + 10;
       document.getElementById('current-bid-amount').textContent = `$${room.currentBid}`;
+      document.getElementById('nav-current-bid').textContent = `$${room.currentBid}`;
       document.getElementById('min-next-bid-label').textContent = `$${minNext}`;
       document.getElementById('highest-bidder-name').textContent = room.highestBidderName
         ? `Held by ${room.highestBidderName}${room.highestBidderId === state.userId ? ' (YOU)' : ''}`
@@ -1679,15 +1666,15 @@
 
       function setCenterTab(tab) {
         state.activeCenterTab = tab;
-        const inactiveClass = 'flex-1 py-1.5 px-1.5 rounded-lg text-slate-400 hover:text-white font-display font-bold text-[11px] uppercase tracking-wider transition';
+        const inactiveClass = 'shrink-0 px-3 py-2 rounded-lg text-slate-400 hover:text-white font-display font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition';
         tabPreviewBtn.className = tab === 'preview'
-          ? 'flex-1 py-1.5 px-1.5 rounded-lg bg-racing-cyan/20 border border-racing-cyan/40 text-racing-cyan font-display font-bold text-[11px] uppercase tracking-wider transition'
+          ? 'shrink-0 px-3 py-2 rounded-lg bg-racing-cyan/20 border border-racing-cyan/40 text-racing-cyan font-display font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition'
           : inactiveClass;
         tabAnalysisBtn.className = tab === 'analysis'
-          ? 'flex-1 py-1.5 px-1.5 rounded-lg bg-racing-amber/20 border border-racing-amber/40 text-racing-amber font-display font-bold text-[11px] uppercase tracking-wider transition'
+          ? 'shrink-0 px-3 py-2 rounded-lg bg-racing-amber/20 border border-racing-amber/40 text-racing-amber font-display font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition'
           : inactiveClass;
         tabEnginesBtn.className = tab === 'engines'
-          ? 'flex-1 py-1.5 px-1.5 rounded-lg bg-racing-orange/20 border border-racing-orange/40 text-racing-orange font-display font-bold text-[11px] uppercase tracking-wider transition'
+          ? 'shrink-0 px-3 py-2 rounded-lg bg-racing-orange/20 border border-racing-orange/40 text-racing-orange font-display font-bold text-[11px] uppercase tracking-wider whitespace-nowrap transition'
           : inactiveClass;
 
         tabPreviewContent.classList.toggle('hidden', tab !== 'preview');
